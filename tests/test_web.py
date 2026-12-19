@@ -18,7 +18,7 @@ def client(tmp_path: Path, monkeypatch=None, *, app_mode: str = "report_only") -
             if app_mode == "approval_driven" else ""
         ),
         database_url=f"sqlite:///{tmp_path / 'web.db'}",
-        admin_username="saturn",
+        admin_username="admin",
         admin_password="correct horse battery staple",
         session_secret="x" * 48,
         trusted_hosts=("testserver",),
@@ -44,7 +44,7 @@ def token(html: str) -> str:
 def login(c: TestClient) -> None:
     page = c.get("/login")
     response = c.post("/login", data={
-        "username": "saturn", "password": "correct horse battery staple", "csrf": token(page.text)
+        "username": "admin", "password": "correct horse battery staple", "csrf": token(page.text)
     }, follow_redirects=False)
     assert response.status_code == 303
 
@@ -137,7 +137,7 @@ def test_container_label_editor_writes_only_owned_labels(tmp_path: Path, monkeyp
     )
     settings = Settings(
         app_mode="report_only", database_url=f"sqlite:///{tmp_path / 'labels.db'}",
-        admin_username="saturn", admin_password="correct horse battery staple",
+        admin_username="admin", admin_password="correct horse battery staple",
         session_secret="x" * 48, trusted_hosts=("testserver",),
         docker_template_dir=str(tmp_path),
     )
@@ -208,7 +208,7 @@ def test_pause_control_is_durable_and_audited(tmp_path: Path, monkeypatch) -> No
 
 def test_login_rejects_bad_csrf(tmp_path: Path) -> None:
     with client(tmp_path) as c:
-        response = c.post("/login", data={"username": "saturn", "password": "bad", "csrf": "bad"})
+        response = c.post("/login", data={"username": "admin", "password": "bad", "csrf": "bad"})
         assert response.status_code == 403
 
 
@@ -242,7 +242,7 @@ def test_execute_route_uses_shared_service_and_enforces_csrf(tmp_path: Path, mon
         item = db.list_candidates()[0]
         page = c.get(f"/candidates/{item['id']}")
         csrf = token(page.text)
-        db.record_decision(item["id"], item["revision_hash"], "approved", "saturn")
+        db.record_decision(item["id"], item["revision_hash"], "approved", "admin")
         calls = []
         monkeypatch.setattr(
             c.app.state.service,

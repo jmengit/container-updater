@@ -49,10 +49,10 @@ def test_approval_is_bound_to_exact_revision(tmp_path: Path) -> None:
     db = database(tmp_path)
     import_report(db, report())
     item = db.list_candidates()[0]
-    approval_id = db.record_decision(item["id"], item["revision_hash"], "approved", "saturn")
+    approval_id = db.record_decision(item["id"], item["revision_hash"], "approved", "admin")
     assert approval_id > 0
     with pytest.raises(ValueError, match="changed"):
-        db.record_decision(item["id"], "stale", "approved", "saturn")
+        db.record_decision(item["id"], "stale", "approved", "admin")
 
 
 def test_non_ready_candidate_cannot_be_approved(tmp_path: Path) -> None:
@@ -60,7 +60,7 @@ def test_non_ready_candidate_cannot_be_approved(tmp_path: Path) -> None:
     import_report(db, report("manual_review"))
     item = db.list_candidates()[0]
     with pytest.raises(ValueError, match="not approval-ready"):
-        db.record_decision(item["id"], item["revision_hash"], "approved", "saturn")
+        db.record_decision(item["id"], item["revision_hash"], "approved", "admin")
 
 
 def test_database_rejects_non_sqlite_url() -> None:

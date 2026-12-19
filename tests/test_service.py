@@ -69,7 +69,7 @@ def test_decision_is_revision_bound(tmp_path: Path) -> None:
     service.reconcile_rows([raw()], [{"container": "app", "state": "running", "image": "repo/app:1.0.0"}])
     candidate = service.candidates()[0]
     try:
-        service.decide(candidate["id"], "wrong", "approved", "saturn")
+        service.decide(candidate["id"], "wrong", "approved", "admin")
     except ServiceError as exc:
         assert "stale" in str(exc)
     else:
@@ -89,7 +89,7 @@ def ready_service(tmp_path: Path) -> tuple[UpdaterService, dict]:
         )
     candidate = service.candidate(candidate["id"])
     assert candidate
-    service.decide(candidate["id"], candidate["revision_hash"], "approved", "saturn")
+    service.decide(candidate["id"], candidate["revision_hash"], "approved", "admin")
     return service, candidate
 
 
@@ -104,7 +104,7 @@ def test_execute_is_idempotent_and_records_result(tmp_path: Path, monkeypatch) -
         "candidate_id": candidate["id"],
         "revision": candidate["revision_hash"],
         "live_revision": "live-r1",
-        "actor": "saturn",
+        "actor": "admin",
         "socket_path": "socket",
         "template_dir": tmp_path,
         "backup_root": tmp_path / "backup",
@@ -122,10 +122,10 @@ def test_execute_is_idempotent_and_records_result(tmp_path: Path, monkeypatch) -
 
 def test_execute_rejects_paused_and_active_lease(tmp_path: Path, monkeypatch) -> None:
     service, candidate = ready_service(tmp_path)
-    service.db.set_container_paused("app", True, "saturn")
+    service.db.set_container_paused("app", True, "admin")
     common = {
         "candidate_id": candidate["id"], "revision": candidate["revision_hash"],
-        "live_revision": "live-r1", "actor": "saturn", "socket_path": "socket",
+        "live_revision": "live-r1", "actor": "admin", "socket_path": "socket",
         "template_dir": tmp_path, "backup_root": tmp_path / "backup",
     }
     try:
@@ -134,7 +134,7 @@ def test_execute_rejects_paused_and_active_lease(tmp_path: Path, monkeypatch) ->
         assert "paused_container" in str(exc)
     else:
         raise AssertionError("paused execution unexpectedly succeeded")
-    service.db.set_container_paused("app", False, "saturn")
+    service.db.set_container_paused("app", False, "admin")
     assert acquire_lease(service.db.path, "other-op", "app", "other")
     monkeypatch.setattr("unraid_updater.service.execute_update", lambda **_kwargs: {})
     try:
