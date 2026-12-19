@@ -45,7 +45,7 @@ def test_installed_to_final_target_classification():
 
 
 def test_two_part_hold_uses_later_deadline_and_override():
-    now = datetime(2026, 8, 31, tzinfo=UTC)
+    now = datetime.now(UTC) - timedelta(days=1)
     line = now - timedelta(days=20)
     target = now - timedelta(days=1)
     decision = hold_decision(
